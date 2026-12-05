@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="sr-Latn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#050505">
+  <title>Kviz: osvojite 50% popusta na izradu sajta | WebGlow Studio</title>
+  <meta name="description" content="Odgovorite tačno na 3 pitanja o sajtovima i Google-u i osvojite 50% popusta na izradu sajta. Popust važi za prve 3 osobe koje pošalju kod u Instagram poruci.">
+  <link rel="canonical" href="https://webglowstudio.github.io/Kviz/">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="sr_RS">
+  <meta property="og:site_name" content="WebGlow Studio">
+  <meta property="og:title" content="Kviz: osvojite 50% popusta na izradu sajta">
+  <meta property="og:description" content="Tri kratka pitanja o sajtovima i Google-u. Ako odgovorite tačno na sva tri, dobijate kod za 50% popusta na izradu sajta. Važi za prve 3 osobe koje pošalju kod u Instagram poruci.">
+  <meta property="og:url" content="https://webglowstudio.github.io/Kviz/">
+  <meta property="og:image" content="https://webglowstudio.github.io/Kviz/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Kviz: osvojite 50% popusta na izradu sajta">
+  <meta name="twitter:description" content="Tri kratka pitanja o sajtovima i Google-u. Tačna tri odgovora donose kod za 50% popusta na izradu sajta.">
+  <meta name="twitter:image" content="https://webglowstudio.github.io/Kviz/og.png">
+  <style>
+    @font-face {
+      font-family: "Playfair Display";
+      src: url("fonts/PlayfairDisplay-var.ttf") format("truetype");
+      font-weight: 400 700;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Jost";
+      src: url("fonts/Jost-var.ttf") format("truetype");
+      font-weight: 400 700;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    :root {
+      --bg: #050505;
+      --neon: #00FF96;
+      --gold: #FAC775;
+      --cream: #F4F1E8;
+      --card: #0d0d0d;
+      --line: rgba(250, 199, 117, 0.28);
+      --muted: rgba(244, 241, 232, 0.68);
+      --ok: #00FF96;
+      --bad: #E8A0A0;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--cream);
+      font-family: "Jost", sans-serif;
+      font-weight: 400;
+      font-style: normal;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    .glow-top, .glow-mid, .vignette, .spark {
+      pointer-events: none;
+    }
+    .glow-top {
+      position: fixed;
+      top: -180px;
+      left: 50%;
+      width: 820px;
+      height: 480px;
+      transform: translateX(-50%);
+      background: radial-gradient(ellipse at 50% 40%,
+        rgba(0,255,150,.18) 0%,
+        rgba(0,255,150,.06) 44%,
+        transparent 74%);
+      z-index: 0;
+    }
+    .glow-mid {
+      position: fixed;
+      top: 46%;
+      left: 50%;
+      width: 900px;
+      height: 680px;
+      transform: translate(-50%, -50%);
+      background: radial-gradient(ellipse at 50% 50%,
+        rgba(250,199,117,.10) 0%,
+        rgba(0,255,150,.04) 48%,
+        transparent 74%);
+      z-index: 0;
+    }
+    .vignette {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(ellipse at 50% 50%, transparent 58%, rgba(0,0,0,.38) 100%);
+      z-index: 0;
+    }
+    .spark {
+      position: fixed;
+      width: 14px;
+      height: 14px;
+      z-index: 1;
+      opacity: .85;
+    }
+    .spark.gold path { fill: #FAC775; }
+    .spark.neon path { fill: #00FF96; }
+    .spark.sm { width: 9px; height: 9px; }
+    @media (prefers-reduced-motion: no-preference) {
+      .spark { animation: twinkle 4.8s ease-in-out infinite; }
+      .spark:nth-child(even) { animation-delay: 1.4s; }
+    }
+    @keyframes twinkle {
+      0%, 100% { opacity: .35; transform: scale(.85); }
+      50% { opacity: .95; transform: scale(1); }
+    }
+
+    .wrap {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 28px 20px 24px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 8px;
+    }
+    .logo {
+      width: 188px;
+      height: auto;
+      display: block;
+    }
+
+    main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .panel {
+      background: linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.015));
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      padding: 28px 22px 24px;
+      box-shadow:
+        0 18px 40px rgba(0,0,0,.35),
+        0 0 24px rgba(0,255,150,.05);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .panel { animation: fadeUp .45s ease both; }
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .badge {
+      display: inline-block;
+      font-weight: 600;
+      font-size: 13px;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: #050505;
+      background: var(--gold);
+      border-radius: 999px;
+      padding: 7px 14px;
+      line-height: 1;
+    }
+
+    h1, .q-title {
+      font-family: "Playfair Display", serif;
+      font-weight: 500;
+      font-style: normal;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--cream);
+    }
+    h1 {
+      font-size: clamp(1.7rem, 6vw, 2.35rem);
+      margin: 16px 0 12px;
+    }
+    .lead, .note, .feedback, .meta, footer, .progress-label, .copied {
+      font-family: "Jost", sans-serif;
+      font-style: normal;
+    }
+    .lead {
+      font-size: 1.05rem;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+    .lead strong {
+      font-weight: 600;
+      color: var(--gold);
+    }
+    .fine {
+      margin-top: 12px;
+      font-size: .95rem;
+      line-height: 1.45;
+      color: rgba(244,241,232,.58);
+    }
+
+    .actions {
+      margin-top: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    button, .btn {
+      font-family: "Jost", sans-serif;
+      font-style: normal;
+      font-weight: 600;
+      font-size: 1.05rem;
+      line-height: 1.25;
+      border: 0;
+      cursor: pointer;
+      text-decoration: none;
+      text-align: center;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 52px;
+      padding: 12px 20px;
+      border-radius: 14px;
+      transition: transform .15s ease, box-shadow .15s ease, background .15s ease, border-color .15s ease, color .15s ease;
+    }
+    button:focus-visible, .btn:focus-visible, .answer:focus-visible {
+      outline: 2px solid var(--neon);
+      outline-offset: 3px;
+    }
+
+    .btn-primary, button.btn-primary {
+      background: var(--neon);
+      color: #050505;
+      box-shadow: 0 0 22px rgba(0,255,150,.22);
+    }
+    .btn-primary:hover { box-shadow: 0 0 28px rgba(0,255,150,.36); }
+    .btn-ghost, button.btn-ghost {
+      background: transparent;
+      color: var(--cream);
+      border: 1px solid var(--line);
+    }
+    .btn-ghost:hover { border-color: var(--gold); color: var(--gold); }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .btn-primary:hover, button.btn-primary:hover { transform: translateY(-1px); }
+      .btn-primary:active, .answer:active { transform: translateY(0) scale(.99); }
+    }
+
+    .progress {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .progress-label {
+      font-weight: 500;
+      font-size: .92rem;
+      letter-spacing: .04em;
+      color: var(--gold);
+    }
+    .bar {
+      flex: 1;
+      height: 6px;
+      background: rgba(244,241,232,.1);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar > span {
+      display: block;
+      height: 100%;
+      width: 0;
+      background: linear-gradient(90deg, var(--gold), var(--neon));
+      border-radius: inherit;
+      transition: width .4s ease;
+    }
+
+    .q-title {
+      font-size: clamp(1.28rem, 4.6vw, 1.7rem);
+      margin-bottom: 18px;
+    }
+
+    .answers {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .answer {
+      width: 100%;
+      text-align: left;
+      justify-content: flex-start;
+      background: rgba(255,255,255,.03);
+      color: var(--cream);
+      border: 1px solid rgba(244,241,232,.14);
+      font-weight: 500;
+      padding: 14px 16px;
+      border-radius: 14px;
+      min-height: 56px;
+    }
+    .answer:hover:not(:disabled) {
+      border-color: var(--gold);
+      background: rgba(250,199,117,.08);
+    }
+    .answer:disabled { cursor: default; }
+    .answer.is-correct {
+      border-color: var(--neon);
+      background: rgba(0,255,150,.1);
+      color: var(--cream);
+      box-shadow: 0 0 16px rgba(0,255,150,.12);
+    }
+    .answer.is-wrong {
+      border-color: rgba(232,160,160,.55);
+      background: rgba(232,160,160,.1);
+    }
+    .answer.is-dim { opacity: .55; }
+
+    .feedback {
+      margin-top: 16px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      font-size: 1rem;
+      line-height: 1.45;
+      border: 1px solid transparent;
+    }
+    .feedback.ok {
+      border-color: rgba(0,255,150,.35);
+      background: rgba(0,255,150,.08);
+      color: var(--cream);
+    }
+    .feedback.no {
+      border-color: rgba(232,160,160,.35);
+      background: rgba(232,160,160,.08);
+      color: var(--cream);
+    }
+    .feedback strong {
+      color: var(--gold);
+      font-weight: 600;
+    }
+    .feedback.ok strong { color: var(--neon); }
+
+    .code-box {
+      margin: 18px 0 8px;
+      padding: 16px 12px;
+      border-radius: 16px;
+      border: 1px dashed rgba(250,199,117,.55);
+      background: rgba(250,199,117,.08);
+      text-align: center;
+    }
+    .code-box .label {
+      font-size: .82rem;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 6px;
+    }
+    .code-box .code {
+      font-family: "Jost", sans-serif;
+      font-weight: 600;
+      font-size: clamp(1.35rem, 5vw, 1.8rem);
+      letter-spacing: .08em;
+      color: var(--cream);
+      word-break: break-all;
+    }
+    .copied {
+      min-height: 1.2em;
+      font-size: .9rem;
+      color: var(--neon);
+      text-align: center;
+    }
+
+    .center { text-align: center; }
+    .rule {
+      width: 64px;
+      height: 2px;
+      background: var(--gold);
+      margin: 14px auto 0;
+    }
+
+    footer {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      padding: 8px 20px 28px;
+      font-size: .92rem;
+      color: rgba(244,241,232,.55);
+    }
+    footer a {
+      color: var(--gold);
+      text-decoration: none;
+      font-weight: 500;
+    }
+    footer a:hover { color: var(--neon); }
+
+    @media (min-width: 720px) {
+      .wrap { padding: 40px 24px 28px; }
+      .panel { padding: 36px 36px 30px; }
+      .logo { width: 220px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .spark, .panel, .btn-primary { animation: none !important; }
+      * { transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="glow-top"></div>
+  <div class="glow-mid"></div>
+  <div class="vignette"></div>
+  <svg class="spark gold" style="top: 42px; left: 18px;" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 0L11.15 8.15 20 10 11.15 11.85 10 20 8.85 11.85 0 10 8.85 8.15Z"/></svg>
+  <svg class="spark neon sm" style="top: 120px; left: 36px;" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 0L11.15 8.15 20 10 11.15 11.85 10 20 8.85 11.85 0 10 8.85 8.15Z"/></svg>
+  <svg class="spark gold sm" style="top: 36px; right: 22px;" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 0L11.15 8.15 20 10 11.15 11.85 10 20 8.85 11.85 0 10 8.85 8.15Z"/></svg>
+  <svg class="spark neon" style="bottom: 90px; right: 20px;" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 0L11.15 8.15 20 10 11.15 11.85 10 20 8.85 11.85 0 10 8.85 8.15Z"/></svg>
+  <svg class="spark gold sm" style="bottom: 70px; left: 24px;" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 0L11.15 8.15 20 10 11.15 11.85 10 20 8.85 11.85 0 10 8.85 8.15Z"/></svg>
+
+  <div class="wrap">
+    <header>
+      <a href="https://webglowstudio.github.io/Webglowstudioportfolio/" aria-label="WebGlow Studio, portfolio">
+        <img class="logo" src="logo.svg" width="220" height="73" alt="WebGlow Studio">
+      </a>
+    </header>
+    <main id="app"></main>
+  </div>
+
+  <footer>
+    <a href="https://webglowstudio.github.io/Webglowstudioportfolio/">Pogledajte naše radove</a>
+    <span> · WebGlow Studio</span>
+  </footer>
+
+  <noscript>
+    <style>main{display:block;padding:20px;text-align:center}</style>
+    <p style="position:relative;z-index:3;text-align:center;padding:20px;color:#F4F1E8">Za kviz je potrebno da uključite JavaScript u pregledaču.</p>
+  </noscript>
+
+  <script>
+    const POOL = [
+      {
+        q: "Gde ljudi najčešće potraže firmu kad im zatreba usluga?",
+        answers: [
+          "Na Google pretrazi",
+          "U štampanom imeniku",
+          "Na televiziji",
+          "Na bilbordu pored puta"
+        ],
+        correct: 0,
+        ok: "Tačno! Većina ljudi prvo kucne ime firme ili usluge na Google-u.",
+        no: "Nije tačno. Ljudi najčešće prvo potraže firmu na Google-u."
+      },
+      {
+        q: "Zašto je dobro imati sopstveni sajt, a ne samo Instagram?",
+        answers: [
+          "Jer vas Google može lakše naći, a sajt ostaje vaš i kad se Instagram promeni",
+          "Jer Instagram ne može da prikaže slike",
+          "Jer se sajt otvara samo sa računara",
+          "Jer Instagram ne radi u Srbiji"
+        ],
+        correct: 0,
+        ok: "Tačno! Sajt je vaš prostor i pomaže da vas ljudi pronađu i preko Google-a.",
+        no: "Nije tačno. Sopstveni sajt vas bolje predstavi na Google-u i ostaje vaš, bez obzira na Instagram."
+      },
+      {
+        q: "Zašto je važno da sajt lepo radi na telefonu?",
+        answers: [
+          "Jer većina ljudi pretražuje i gleda sajtove baš sa telefona",
+          "Jer računari više ne postoje",
+          "Jer se na telefonu vide samo jarke boje",
+          "Jer Google ne prikazuje sajtove sa računara"
+        ],
+        correct: 0,
+        ok: "Tačno! Većina poseta danas stiže sa telefona, pa sajt mora lepo da se čita i tamo.",
+        no: "Nije tačno. Većina ljudi danas otvara sajtove na telefonu, zato je to važno."
+      },
+      {
+        q: "Šta je Google poslovni profil?",
+        answers: [
+          "Besplatna kartica na Google-u sa adresom, telefonom, radnim vremenom i recenzijama",
+          "Plaćeni oglas koji morate da plaćate svakog meseca",
+          "Drugi naziv za Instagram nalog",
+          "Program koji se instalira na telefon"
+        ],
+        correct: 0,
+        ok: "Tačno! To je besplatna kartica na Google-u gde vas klijenti lako pronađu.",
+        no: "Nije tačno. Google poslovni profil je besplatna kartica sa adresom, telefonom, radnim vremenom i recenzijama."
+      },
+      {
+        q: "Šta se često desi kad neko potraži firmu na Google-u, a ta firma nema sajt?",
+        answers: [
+          "Lakše se nađe konkurencija koja ima sajt",
+          "Google automatski napravi sajt umesto vas",
+          "Firma se ipak pojavi na prvom mestu",
+          "Pretraga se sama zatvori"
+        ],
+        correct: 0,
+        ok: "Tačno! Ako vas nema na mreži, ljudi često odu kod onoga koga su lakše našli.",
+        no: "Nije tačno. Kad nemate sajt, ljudi češće odu kod konkurencije koju su lakše našli."
+      },
+      {
+        q: "Šta treba da stoji na dobrom sajtu male firme?",
+        answers: [
+          "Usluge, radno vreme i kako da vas kontaktiraju",
+          "Samo logo, bez ikakvog teksta",
+          "Obavezno pedeset stranica",
+          "Samo tekst na engleskom"
+        ],
+        correct: 0,
+        ok: "Tačno! Klijent treba odmah da vidi šta radite, kad radite i kako da vas zove.",
+        no: "Nije tačno. Na dobrom sajtu se odmah vidi šta radite, kad radite i kako da vas kontaktiraju."
+      },
+      {
+        q: "Da li je dovoljno da firma ima samo Instagram, bez sajta?",
+        answers: [
+          "Ne baš. Nalog može da se izgubi, a sajt vas na Google-u predstavi jasnije",
+          "Da, jer svi koriste samo Instagram",
+          "Da, jer se Instagram nikad ne menja",
+          "Da, jer Google automatski prepisuje sve sa Instagrama"
+        ],
+        correct: 0,
+        ok: "Tačno! Instagram je odličan, ali sajt je sigurniji i jasniji način da vas ljudi nađu.",
+        no: "Nije tačno. Instagram je koristan, ali nije dovoljan sam — sajt vas bolje predstavi i ostaje vaš."
+      },
+      {
+        q: "Zašto je važno da se sajt brzo učita?",
+        answers: [
+          "Jer ljudi često odu ako moraju dugo da čekaju",
+          "Jer Google voli samo bele stranice",
+          "Jer spor sajt troši više papira",
+          "Jer brzina nije važna, bitne su samo boje"
+        ],
+        correct: 0,
+        ok: "Tačno! Ako sajt sporije radi, deo ljudi odustane pre nego što stigne da vas pozove.",
+        no: "Nije tačno. Ljudi često odu sa sajta koji se dugo učitava."
+      },
+      {
+        q: "Zašto su recenzije klijenata korisne na sajtu ili na Google-u?",
+        answers: [
+          "Jer novi klijenti lakše veruju firmi koju je neko već preporučio",
+          "Jer su recenzije zakonski obavezne",
+          "Jer Google prikazuje samo firme sa više od sto recenzija",
+          "Jer bez recenzija sajt ne može da se otvori"
+        ],
+        correct: 0,
+        ok: "Tačno! Iskreno iskustvo drugih ljudi pomaže novim klijentima da se odluče.",
+        no: "Nije tačno. Recenzije pomažu jer novi klijenti lakše veruju firmi koju je neko već preporučio."
+      },
+      {
+        q: "Čemu služi jednostavan panel na sajtu, preko kog sami dodajete objave ili akcije?",
+        answers: [
+          "Da brzo javite novu ponudu ili vest, bez čekanja da to uradi neko drugi",
+          "Da sajt bude sporiji",
+          "Da vas Google skloni sa pretrage",
+          "Da se sajt vidi samo vama"
+        ],
+        correct: 0,
+        ok: "Tačno! Tako možete sami da objavite novu akciju ili vest, čim poželite.",
+        no: "Nije tačno. Takav panel služi da sami, brzo, dodate novu ponudu ili vest."
+      }
+    ];
+
+    const IG_DM = "https://ig.me/m/webglowstudioana";
+    const app = document.getElementById("app");
+
+    let round = [];
+    let index = 0;
+    let score = 0;
+    let locked = false;
+    let code = "";
+
+    function shuffle(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function pickRound() {
+      return shuffle(POOL).slice(0, 3).map((item) => {
+        const order = item.answers.map((text, i) => ({ text, correct: i === item.correct }));
+        return {
+          q: item.q,
+          ok: item.ok,
+          no: item.no,
+          answers: shuffle(order)
+        };
+      });
+    }
+
+    function makeCode() {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      const bytes = new Uint8Array(4);
+      (crypto.getRandomValues || function (b) {
+        for (let i = 0; i < b.length; i++) b[i] = Math.floor(Math.random() * 256);
+      })(bytes);
+      let tail = "";
+      for (let i = 0; i < 4; i++) tail += chars[bytes[i] % chars.length];
+      return "WEBGLOW50-" + tail;
+    }
+
+    function startRound() {
+      round = pickRound();
+      index = 0;
+      score = 0;
+      locked = false;
+      code = "";
+      renderQuestion();
+    }
+
+    function renderStart() {
+      app.innerHTML = `
+        <section class="panel center" aria-labelledby="title">
+          <span class="badge">Kviz</span>
+          <h1 id="title">Odgovorite tačno na 3 pitanja i osvojite 50% popusta na izradu sajta</h1>
+          <div class="rule"></div>
+          <p class="lead" style="margin-top:16px">Dobijate tri kratka pitanja o sajtovima i Google-u. Ako su sva tri tačna, dobijate svoj kod za popust.</p>
+          <p class="fine">Popust važi za prve 3 osobe koje pošalju kod u Instagram poruci WebGlow Studiju.</p>
+          <div class="actions">
+            <button type="button" class="btn-primary" id="start">Krenimo</button>
+          </div>
+        </section>`;
+      document.getElementById("start").addEventListener("click", startRound);
+      document.getElementById("start").focus();
+    }
+
+    function renderQuestion() {
+      locked = false;
+      const item = round[index];
+      const step = index + 1;
+      const pct = (index / 3) * 100;
+      app.innerHTML = `
+        <section class="panel" aria-labelledby="q">
+          <div class="progress">
+            <span class="progress-label">Pitanje ${step} od 3</span>
+            <div class="bar" aria-hidden="true"><span style="width:${pct}%"></span></div>
+          </div>
+          <h2 class="q-title" id="q">${item.q}</h2>
+          <div class="answers" role="group" aria-labelledby="q">
+            ${item.answers.map((a, i) =>
+              `<button type="button" class="answer" data-i="${i}">${a.text}</button>`
+            ).join("")}
+          </div>
+          <div id="result" aria-live="polite"></div>
+        </section>`;
+      requestAnimationFrame(() => {
+        const bar = app.querySelector(".bar > span");
+        if (bar) bar.style.width = `${(step / 3) * 100}%`;
+      });
+      app.querySelectorAll(".answer").forEach((btn) => {
+        btn.addEventListener("click", () => onAnswer(Number(btn.dataset.i)));
+      });
+    }
+
+    function onAnswer(i) {
+      if (locked) return;
+      locked = true;
+      const item = round[index];
+      const chosen = item.answers[i];
+      const buttons = [...app.querySelectorAll(".answer")];
+      buttons.forEach((btn, idx) => {
+        btn.disabled = true;
+        const ans = item.answers[idx];
+        if (ans.correct) btn.classList.add("is-correct");
+        else if (idx === i) btn.classList.add("is-wrong");
+        else btn.classList.add("is-dim");
+      });
+      if (chosen.correct) score += 1;
+      const box = document.getElementById("result");
+      const ok = chosen.correct;
+      box.innerHTML = `
+        <p class="feedback ${ok ? "ok" : "no"}">${ok ? item.ok : item.no}</p>
+        <div class="actions">
+          <button type="button" class="btn-primary" id="next">${index === 2 ? "Pogledaj rezultat" : "Dalje"}</button>
+        </div>`;
+      document.getElementById("next").focus();
+      document.getElementById("next").addEventListener("click", () => {
+        if (index < 2) {
+          index += 1;
+          renderQuestion();
+        } else {
+          renderFinal();
+        }
+      });
+    }
+
+    function renderFinal() {
+      if (score === 3) {
+        code = makeCode();
+        app.innerHTML = `
+          <section class="panel center" aria-labelledby="title">
+            <span class="badge">Čestitamo</span>
+            <h1 id="title">Sva 3 odgovora su tačna!</h1>
+            <p class="lead" style="margin-top:12px">Evo vašeg koda za 50% popusta na izradu sajta.</p>
+            <div class="code-box">
+              <div class="label">Vaš kod</div>
+              <div class="code" id="discount-code">${code}</div>
+            </div>
+            <p class="copied" id="copied" aria-live="polite"></p>
+            <p class="lead">Pošaljite ovaj kod u Instagram poruci WebGlow Studiju. Popust važi za prve 3 osobe koje nam se jave.</p>
+            <div class="actions">
+              <a class="btn btn-primary" href="${IG_DM}" target="_blank" rel="noopener">Pošalji kod u poruci</a>
+              <button type="button" class="btn-ghost" id="copy">Kopiraj kod</button>
+            </div>
+          </section>`;
+        document.getElementById("copy").addEventListener("click", copyCode);
+      } else {
+        app.innerHTML = `
+          <section class="panel center" aria-labelledby="title">
+            <span class="badge">Još malo</span>
+            <h1 id="title">Skoro! Imali ste ${score} od 3 tačna odgovora</h1>
+            <p class="lead" style="margin-top:14px">Nema veze, to se lako popravi. Probajte ponovo — dobićete nova pitanja.</p>
+            <div class="actions">
+              <button type="button" class="btn-primary" id="retry">Pokušaj ponovo</button>
+            </div>
+          </section>`;
+        document.getElementById("retry").addEventListener("click", startRound);
+        document.getElementById("retry").focus();
+      }
+    }
+
+    async function copyCode() {
+      const text = code || document.getElementById("discount-code").textContent;
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch (e) {
+        const t = document.createElement("textarea");
+        t.value = text;
+        document.body.appendChild(t);
+        t.select();
+        document.execCommand("copy");
+        t.remove();
+      }
+      document.getElementById("copied").textContent = "Kod je kopiran. Samo ga nalepite u poruku.";
+    }
+
+    renderStart();
+  </script>
+</body>
+</html>

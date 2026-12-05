@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="WebGlow Studio">
+  <rect width="64" height="64" rx="14" fill="#050505"/>
+  <path d="M32 10L34.2 29.8 54 32 34.2 34.2 32 54 29.8 34.2 10 32 29.8 29.8Z" fill="#00FF96"/>
+  <circle cx="32" cy="32" r="3.2" fill="#FAC775"/>
+</svg>
