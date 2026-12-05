@@ -295,6 +295,55 @@
       transition: width .4s ease;
     }
 
+    .q-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .q-head .progress { margin-bottom: 0; flex: 1; min-width: 0; }
+
+    .timer {
+      position: relative;
+      width: 52px;
+      height: 52px;
+      flex: 0 0 52px;
+    }
+    .timer svg {
+      width: 52px;
+      height: 52px;
+      display: block;
+    }
+    .timer-track { stroke: rgba(244, 241, 232, .14); }
+    .timer-value {
+      stroke: var(--neon);
+      stroke-linecap: round;
+      filter: drop-shadow(0 0 4px rgba(0, 255, 150, .35));
+    }
+    .timer-sec {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: "Jost", sans-serif;
+      font-weight: 600;
+      font-style: normal;
+      font-size: 1rem;
+      line-height: 1;
+      color: var(--cream);
+    }
+    .timer.is-gold .timer-value {
+      stroke: var(--gold);
+      filter: drop-shadow(0 0 4px rgba(250, 199, 117, .45));
+    }
+    .timer.is-gold .timer-sec { color: var(--gold); }
+    .timer.is-red .timer-value {
+      stroke: #E07070;
+      filter: drop-shadow(0 0 4px rgba(224, 112, 112, .45));
+    }
+    .timer.is-red .timer-sec { color: #E8A0A0; }
+
     .q-title {
       font-size: clamp(1.28rem, 4.6vw, 1.7rem);
       margin-bottom: 18px;
@@ -584,6 +633,11 @@
     let score = 0;
     let locked = false;
     let code = "";
+    const LIMIT = 15;
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let timerId = null;
+    let timerRaf = false;
+    let deadline = 0;
 
     function shuffle(arr) {
       const a = arr.slice();
@@ -617,7 +671,80 @@
       return "WEBGLOW50-" + tail;
     }
 
+    function clearTimer() {
+      if (timerId == null) return;
+      if (timerRaf) cancelAnimationFrame(timerId);
+      else clearTimeout(timerId);
+      timerId = null;
+    }
+
+    function secondsWord(n) {
+      if (n === 1) return "sekunda";
+      if (n >= 2 && n <= 4) return "sekunde";
+      return "sekundi";
+    }
+
+    function updateTimerUI(msLeft, secs) {
+      const el = document.querySelector(".timer");
+      if (!el) return;
+      const pct = Math.max(0, Math.min(100, (msLeft / (LIMIT * 1000)) * 100));
+      const ring = el.querySelector(".timer-value");
+      const secEl = el.querySelector(".timer-sec");
+      if (ring) ring.style.strokeDashoffset = String(100 - pct);
+      if (secEl) secEl.textContent = String(secs);
+      el.setAttribute("aria-label", "Preostalo " + secs + " " + secondsWord(secs));
+      el.classList.toggle("is-gold", secs <= 5 && secs > 3);
+      el.classList.toggle("is-red", secs <= 3);
+    }
+
+    function tickTimer() {
+      if (locked) return;
+      const left = Math.max(0, deadline - performance.now());
+      const secs = Math.ceil(left / 1000);
+      updateTimerUI(left, secs);
+      if (left <= 0) {
+        onTimeout();
+        return;
+      }
+      if (reduceMotion) {
+        timerRaf = false;
+        timerId = setTimeout(tickTimer, 200);
+      } else {
+        timerRaf = true;
+        timerId = requestAnimationFrame(tickTimer);
+      }
+    }
+
+    function startTimer() {
+      clearTimer();
+      deadline = performance.now() + LIMIT * 1000;
+      updateTimerUI(LIMIT * 1000, LIMIT);
+      if (reduceMotion) {
+        timerRaf = false;
+        timerId = setTimeout(tickTimer, 200);
+      } else {
+        timerRaf = true;
+        timerId = requestAnimationFrame(tickTimer);
+      }
+    }
+
+    function goNext() {
+      if (index < 2) {
+        index += 1;
+        renderQuestion();
+      } else {
+        renderFinal();
+      }
+    }
+
+    function bindNext() {
+      const btn = document.getElementById("next");
+      btn.focus();
+      btn.addEventListener("click", goNext);
+    }
+
     function startRound() {
+      clearTimer();
       round = pickRound();
       index = 0;
       score = 0;
@@ -632,7 +759,7 @@
           <span class="badge">Kviz</span>
           <h1 id="title">Odgovorite tačno na 3 pitanja i osvojite 50% popusta na izradu sajta</h1>
           <div class="rule"></div>
-          <p class="lead" style="margin-top:16px">Dobijate tri kratka pitanja o sajtovima i Google-u. Ako su sva tri tačna, dobijate svoj kod za popust.</p>
+          <p class="lead" style="margin-top:16px">Dobijate tri kratka pitanja o sajtovima i Google-u. Za svako imate 15 sekundi. Ako su sva tri tačna, dobijate svoj kod za popust.</p>
           <p class="fine">Popust važi za prve 3 osobe koje pošalju kod u Instagram poruci WebGlow Studiju.</p>
           <div class="actions">
             <button type="button" class="btn-primary" id="start">Krenimo</button>
@@ -643,15 +770,25 @@
     }
 
     function renderQuestion() {
+      clearTimer();
       locked = false;
       const item = round[index];
       const step = index + 1;
       const pct = (index / 3) * 100;
       app.innerHTML = `
         <section class="panel" aria-labelledby="q">
-          <div class="progress">
-            <span class="progress-label">Pitanje ${step} od 3</span>
-            <div class="bar" aria-hidden="true"><span style="width:${pct}%"></span></div>
+          <div class="q-head">
+            <div class="progress">
+              <span class="progress-label">Pitanje ${step} od 3</span>
+              <div class="bar" aria-hidden="true"><span style="width:${pct}%"></span></div>
+            </div>
+            <div class="timer" role="timer" aria-label="Preostalo 15 sekundi">
+              <svg viewBox="0 0 36 36" aria-hidden="true">
+                <circle class="timer-track" cx="18" cy="18" r="15.9155" fill="none" stroke-width="2.6"></circle>
+                <circle class="timer-value" cx="18" cy="18" r="15.9155" fill="none" stroke-width="2.6" stroke-dasharray="100 100" stroke-dashoffset="0" transform="rotate(-90 18 18)"></circle>
+              </svg>
+              <span class="timer-sec">15</span>
+            </div>
           </div>
           <h2 class="q-title" id="q">${item.q}</h2>
           <div class="answers" role="group" aria-labelledby="q">
@@ -668,11 +805,13 @@
       app.querySelectorAll(".answer").forEach((btn) => {
         btn.addEventListener("click", () => onAnswer(Number(btn.dataset.i)));
       });
+      startTimer();
     }
 
     function onAnswer(i) {
       if (locked) return;
       locked = true;
+      clearTimer();
       const item = round[index];
       const chosen = item.answers[i];
       const buttons = [...app.querySelectorAll(".answer")];
@@ -691,18 +830,32 @@
         <div class="actions">
           <button type="button" class="btn-primary" id="next">${index === 2 ? "Pogledaj rezultat" : "Dalje"}</button>
         </div>`;
-      document.getElementById("next").focus();
-      document.getElementById("next").addEventListener("click", () => {
-        if (index < 2) {
-          index += 1;
-          renderQuestion();
-        } else {
-          renderFinal();
-        }
+      bindNext();
+    }
+
+    function onTimeout() {
+      if (locked) return;
+      locked = true;
+      clearTimer();
+      updateTimerUI(0, 0);
+      const item = round[index];
+      const buttons = [...app.querySelectorAll(".answer")];
+      buttons.forEach((btn, idx) => {
+        btn.disabled = true;
+        if (item.answers[idx].correct) btn.classList.add("is-correct");
+        else btn.classList.add("is-dim");
       });
+      const box = document.getElementById("result");
+      box.innerHTML = `
+        <p class="feedback no">Vreme je isteklo.</p>
+        <div class="actions">
+          <button type="button" class="btn-primary" id="next">${index === 2 ? "Pogledaj rezultat" : "Dalje"}</button>
+        </div>`;
+      bindNext();
     }
 
     function renderFinal() {
+      clearTimer();
       if (score === 3) {
         code = makeCode();
         app.innerHTML = `
